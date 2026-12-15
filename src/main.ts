@@ -1352,6 +1352,7 @@ export default class SidenotePlugin
 		if (!scroller) return
 
 		const onScroll = () => {
+			if (!this.documentHasSidenotes) return
 			this.scheduler.scheduleEditorScroll(() =>
 				this.scheduler.scheduleLayout()
 			)
@@ -1364,7 +1365,7 @@ export default class SidenotePlugin
 		const content = cmRoot.querySelector<HTMLElement>('.cm-content')
 		if (content) {
 			const mo = new MutationObserver(() => {
-				if (this.isMutating) return
+				if (this.isMutating || !this.documentHasSidenotes) return
 				this.scheduler.scheduleLayoutDebounced()
 			})
 			mo.observe(content, {
@@ -1506,6 +1507,17 @@ export default class SidenotePlugin
 	private layout() {
 		const cmRoot = this.cmRoot
 		if (!cmRoot) {
+			return
+		}
+
+		// Notes without sidenotes: skip the forced style/layout work. Run one
+		// final pass after the last sidenote disappears so stale DOM and
+		// root metrics get cleaned up, then stay idle.
+		if (this.documentHasSidenotes) {
+			cmRoot.dataset.sidenotesLaidOut = 'true'
+		} else if (cmRoot.dataset.sidenotesLaidOut === 'true') {
+			delete cmRoot.dataset.sidenotesLaidOut
+		} else {
 			return
 		}
 
