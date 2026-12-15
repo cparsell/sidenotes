@@ -547,8 +547,16 @@ export function correctIndentedSidenotePositions(
 		// Editing mode: no per-wrapper equivalent exists (CM6 has no
 		// .markdown-preview-sizer), so this reuses editingRefLine — the same
 		// single reference line the global offset was already computed from.
+		//
+		// Table cells are the exception: a table's section div can extend
+		// past the text column (themes widen tables), so it is not the box
+		// the global offset was measured from. Use the same reference
+		// paragraph the global offset used, so a note in a cell lines up with
+		// every other note.
 		const section = isReadingMode
-			? wrapper.closest<HTMLElement>('.markdown-preview-sizer > div')
+			? wrapper.closest('td, th')
+				? findReadingRefElement(root)
+				: wrapper.closest<HTMLElement>('.markdown-preview-sizer > div')
 			: editingRefLine
 		if (!section) continue
 
@@ -558,10 +566,17 @@ export function correctIndentedSidenotePositions(
 		// Left-margin offset is relative to refEl's left edge; this wrapper
 		// resolves position:absolute against indentedParent, so shift by how
 		// much further right the parent is vs refEl.
-		const shiftLeft = parentRect.left - refRect.left
+		// Absolute offsets resolve against the parent's PADDING box, so skip
+		// its borders — zero for paragraphs, but a table cell has them.
+		const borderLeft = indentedParent.clientLeft
+		const borderRight =
+			indentedParent.offsetWidth -
+			indentedParent.clientWidth -
+			borderLeft
+		const shiftLeft = parentRect.left + borderLeft - refRect.left
 		// Right-margin offset is relative to refEl's right edge; shift by how
 		// much further left the parent's right edge is vs refEl.
-		const shiftRight = refRect.right - parentRect.right
+		const shiftRight = refRect.right - (parentRect.right - borderRight)
 
 		wrapper.style.setProperty(
 			'--sidenote-offset-left',
@@ -622,7 +637,7 @@ export function applyLineOffset(
 		// Reading mode: anchor to the nearest positioning context that *you* define in CSS
 		const positionedParent =
 			wrapper.closest(
-				'p, li, h1, h2, h3, h4, h5, h6, blockquote, .callout'
+				'p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote, .callout'
 			) ?? wrapper.parentElement
 
 		if (!positionedParent) return
@@ -651,7 +666,9 @@ export function applyLineOffset(
 		}
 
 		const parentRect = positionedParent.getBoundingClientRect()
-		const lineOffset = effectiveWrapperRect.top - parentRect.top
+		const lineOffset =
+			effectiveWrapperRect.top -
+			(parentRect.top + positionedParent.clientTop)
 
 		margin.style.setProperty('--sidenote-line-offset', `${lineOffset}px`)
 	}

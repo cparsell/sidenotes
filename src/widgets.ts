@@ -607,3 +607,23 @@ export function createFootnoteSidenotePlugin(host: SidenoteWidgetHost) {
 		)
 	]
 }
+
+/**
+ * Build a footnote sidenote's DOM outside a CM6 decoration. Used for
+ * references inside Live Preview tables, which Obsidian renders as its own
+ * block widget: decorations in that range never reach the DOM, so the note
+ * has to be injected into the rendered cell directly.
+ */
+export function createFootnoteSidenoteElement(
+	content: string,
+	numberText: string,
+	footnoteId: string,
+	host: SidenoteWidgetHost
+): HTMLElement {
+	return new FootnoteSidenoteWidget(
+		content,
+		numberText,
+		footnoteId,
+		host
+	).toDOM()
+}

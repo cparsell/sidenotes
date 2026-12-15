@@ -462,7 +462,7 @@
    !important here and below on .cm-* selectors: these override CodeMirror's
    own baseline styles (not just a theme's), which reassert themselves with
    comparable specificity — plain classes lose that fight silently. */
-.markdown-source-view.mod-cm6 .cm-scroller {
+.markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller {
 	overflow-y: auto !important;
 	overflow-x: visible !important;
 }
@@ -477,11 +477,11 @@
    theme *does* leave natively is still there for a sidenote to sit in,
    rather than getting overwritten away. */
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='compact']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='normal']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='full']
-	.cm-scroller {
+	> .cm-editor > .cm-scroller {
 	padding-left: var(--page-offset) !important;
 	padding-right: 0 !important;
 }
@@ -498,11 +498,11 @@
 
 /* === Page offset — RIGHT position === */
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='compact']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='normal']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='full']
-	.cm-scroller {
+	> .cm-editor > .cm-scroller {
 	padding-right: var(--page-offset) !important;
 	padding-left: 0 !important;
 }
@@ -524,11 +524,11 @@
    against — or past — the pane's real edge instead of respecting
    sidenoteGap / sidenoteGap2 / sidenoteGapDrift like normal sidenotes do. */
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='compact']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='normal']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='left'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='full']
-	.cm-scroller {
+	> .cm-editor > .cm-scroller {
 	padding-right: var(--page-offset) !important;
 }
 
@@ -542,11 +542,11 @@
 }
 
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='compact']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='normal']
-	.cm-scroller,
+	> .cm-editor > .cm-scroller,
 .markdown-source-view.mod-cm6[data-sidenote-position='right'][data-sidenote-has-opposite='true'][data-has-sidenotes='true'][data-sidenote-page-offset='true'][data-sidenote-mode='full']
-	.cm-scroller {
+	> .cm-editor > .cm-scroller {
 	padding-left: var(--page-offset) !important;
 }
 
@@ -662,6 +662,10 @@
 .markdown-reading-view h6,
 .markdown-reading-view blockquote,
 .markdown-reading-view .callout,
+/* Table cells: without this a sidenote in a cell has no positioned
+   ancestor but the page sizer, so the note lands at the top of the page. */
+.markdown-reading-view td,
+.markdown-reading-view th,
 /* Editing mode's equivalent. Most Live Preview content is line-based
    (.cm-line, already position:relative above) rather than rendered as real
    p/li/blockquote elements — but a callout renders as an embedded WIDGET
@@ -677,6 +681,34 @@
 .markdown-source-view.mod-cm6 .callout blockquote,
 .markdown-source-view.mod-cm6 .callout {
 	position: relative;
+}
+
+/* Obsidian wraps tables in a scrolling container (overflow-x: auto), which
+   clips a sidenote positioned out in the margin. Free only the ones that
+   hold a sidenote. */
+.markdown-reading-view :is(.table-wrapper, .el-table):has(.sidenote-number) {
+	overflow: visible !important;
+}
+
+/* Live Preview renders a table as a block widget with `contain: paint`,
+   which clips anything painted outside its box regardless of overflow — so a
+   margin note, which sits outside the table, was cut away entirely. Only
+   widgets that actually hold a sidenote are opted out. */
+.markdown-source-view.mod-cm6 .cm-embed-block:has(.sidenote-number) {
+	contain: none !important;
+}
+
+/* Live Preview table cells are the positioning context for the footnote
+   sidenotes injected into them (see table-footnotes.ts). */
+.markdown-source-view.mod-cm6 .cm-table-widget :is(td, th) {
+	position: relative;
+}
+
+/* Some themes (Minimal's trim-cols) set overflow:hidden on table cells, which
+   clips a sidenote positioned out in the margin. */
+.markdown-reading-view :is(td, th):has(.sidenote-number),
+.markdown-source-view.mod-cm6 :is(td, th):has(.sidenote-number) {
+	overflow: visible !important;
 }
 
 /* A sidenote margin can hold an <img>, which puts an image inside the

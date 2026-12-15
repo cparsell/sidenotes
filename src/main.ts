@@ -60,6 +60,7 @@ import {
 	type PrintExportContext
 } from './print-export'
 import { createFootnoteSidenotePlugin } from './widgets'
+import { decorateTableFootnotes } from './table-footnotes'
 import {
 	type InlineEditorHandle,
 	captureMainEditorCursor,
@@ -393,6 +394,11 @@ export default class SidenotePlugin
 				runPopupCleanup(wrapper)
 				const parent = wrapper.parentNode
 				if (!parent) return
+				// Table footnotes replaced Obsidian's own digits; put them back
+				const orig = (wrapper as HTMLElement).dataset.origText
+				if (orig !== undefined && (wrapper as HTMLElement).dataset.tableRef) {
+					parent.insertBefore(document.createTextNode(orig), wrapper)
+				}
 				// Move the original span.sidenote back before the wrapper
 				const sidenote = wrapper.querySelector('span.sidenote')
 				if (sidenote) {
@@ -1561,6 +1567,7 @@ export default class SidenotePlugin
 
 			// Run positioning and collision avoidance for widget-created margins
 			if (mode !== 'hidden' && this.documentHasSidenotes) {
+				decorateTableFootnotes(this, cmRoot)
 				const sides = this.documentSidenoteSides
 				window.setTimeout(() => {
 					positionEditingSidenotes(this, cmRoot, sides)
