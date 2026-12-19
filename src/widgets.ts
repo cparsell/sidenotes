@@ -21,6 +21,7 @@ import {
 	parseFootnoteDefinitions,
 	renderLinksToFragment
 } from './content'
+import { FOOTNOTE_REF_REGEX } from './patterns'
 import type { SidenoteWidgetHost } from './widget-host'
 import { findFootnoteDefinitionEdit } from './source-writeback'
 import {
@@ -466,7 +467,7 @@ class FootnoteSidenoteViewPlugin {
 		const footnoteDefinitions = parseFootnoteDefinitions(content)
 
 		// Find all footnote references [^id] (not definitions [^id]:)
-		const referenceRegex = /\[\^([^\]]+)\](?!:)/g
+		const referenceRegex = FOOTNOTE_REF_REGEX()
 		let match: RegExpExecArray | null
 
 		// Track footnote order for numbering

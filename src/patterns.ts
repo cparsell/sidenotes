@@ -26,3 +26,11 @@ export const SIDENOTE_SPAN_REGEX = () =>
 // the per-note side override (`right` / `left`) out of the source text.
 export const SIDENOTE_CLASS_CAPTURE_REGEX = () =>
 	/<span\s+class\s*=\s*["']((?:[^"']*\s)?sidenote(?:\s[^"']*)?)["'][^>]*>/gi
+
+/**
+ * Footnote references (`[^id]`), capturing the ID. Only a `[^id]:` at the start
+ * of a line is a definition, matching parseFootnoteDefinitions; mid-line
+ * (`term[^id]: text`) it is a reference followed by a colon.
+ */
+export const FOOTNOTE_REF_REGEX = () =>
+	/(?!^\[\^[^\]]+\]:)\[\^([^\]]+)\]/gm
