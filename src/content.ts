@@ -3,6 +3,7 @@ import type { SidenoteSettings } from './settings'
 import { renderEmbed } from './embeds'
 import { renderBareCitation, renderBracketCitation } from './citations'
 import { mathSource, renderMathNode } from './math'
+import { FOOTNOTE_REF_REGEX } from './patterns'
 import {
 	BARE_CITATION_SOURCE,
 	BRACKET_CITATION_SOURCE
@@ -410,7 +411,7 @@ export function buildSourceRefOrder(content: string): string[] {
 	const order: string[] = []
 	if (!content) return order
 
-	const refOrderRegex = /\[\^([^\]]+)\](?!:)/g
+	const refOrderRegex = FOOTNOTE_REF_REGEX()
 	let match: RegExpExecArray | null
 	while ((match = refOrderRegex.exec(content)) !== null) {
 		const id = match[1]

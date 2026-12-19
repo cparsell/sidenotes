@@ -24,7 +24,8 @@ export interface TableFootnoteHost extends SidenoteWidgetHost {
 	getSourceText(): string
 }
 
-const REF = /\[\^([^\]]+)\](?!:)/g
+// A cell can't hold a definition, so `[^id]:` is a reference here too.
+const REF = /\[\^([^\]]+)\]/g
 
 /** Source rows of the table starting at `from`, separator row removed. */
 function readTableRows(view: EditorView, from: number): string[][] {
@@ -196,7 +197,7 @@ export function decorateTableFootnotes(
 			)
 			cells.forEach((src, c) => {
 				const td = tds[c]
-				if (td && /\[\^[^\]]+\](?!:)/.test(src)) {
+				if (td && /\[\^[^\]]+\]/.test(src)) {
 					decorateCell(host, td, src, definitions, numbers)
 				}
 			})

@@ -8,6 +8,7 @@ import {
 
 import { applyCssVariables, clearCssVariables } from './css-vars'
 import {
+	FOOTNOTE_REF_REGEX,
 	SIDENOTE_CLASS_CAPTURE_REGEX,
 	SIDENOTE_PATTERN,
 	SIDENOTE_SPAN_REGEX
@@ -1056,7 +1057,7 @@ export default class SidenotePlugin
 			this.documentHasSidenotes = SIDENOTE_PATTERN().test(content)
 			SIDENOTE_PATTERN().lastIndex = 0
 		} else {
-			this.documentHasSidenotes = /\[\^[^\]]+\](?!:)/.test(content)
+			this.documentHasSidenotes = FOOTNOTE_REF_REGEX().test(content)
 		}
 
 		this.documentSidenoteSides = this.scanSidenoteSides(content)
@@ -1077,7 +1078,7 @@ export default class SidenotePlugin
 				editingHasSidenotes = SIDENOTE_PATTERN().test(content)
 				SIDENOTE_PATTERN().lastIndex = 0
 			} else if (this.settings.sidenoteFormat === 'footnote-edit') {
-				editingHasSidenotes = /\[\^[^\]]+\](?!:)/.test(content)
+				editingHasSidenotes = FOOTNOTE_REF_REGEX().test(content)
 			}
 			// For "footnote" format, editing mode has no sidenotes at all
 
@@ -1127,7 +1128,7 @@ export default class SidenotePlugin
 		} else {
 			// Footnote refs (not definitions); the -r/-l suffix is read by
 			// getSidenoteSideOverride, which also handles the mn- prefix.
-			const regex = /\[\^([^\]]+)\](?!:)/g
+			const regex = FOOTNOTE_REF_REGEX()
 			while ((match = regex.exec(content)) !== null) {
 				const side = getSidenoteSideOverride(match[1] ?? '')
 				sides[side ?? defaultSide] = true

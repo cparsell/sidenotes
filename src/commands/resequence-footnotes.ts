@@ -1,4 +1,5 @@
 import type { Editor } from 'obsidian'
+import { FOOTNOTE_REF_REGEX } from '../patterns'
 
 /** Structural view of Obsidian's Editor exposing the CM6 scroller. */
 type HasCmScrollTop = {
@@ -73,7 +74,7 @@ export function resequenceFootnotes(
 	}
 
 	// --- 1) Collect all references in order of appearance (not definitions) ---
-	const refRegex = /\[\^([^\]]+)\](?!:)/g
+	const refRegex = FOOTNOTE_REF_REGEX()
 	const seenIds: string[] = []
 	let m: RegExpExecArray | null
 
